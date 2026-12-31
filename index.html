@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Place Beats</title>
+<meta name="claude:search" content="Place Beats is a playful map demo. Tap a famous place to hear a short original beat. Bright blue map with pink pins.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#1438a6;--ink:#fff;--pin:#ff5ca8;--sun:#ffd23f;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--sea);color:var(--ink);font-family:'Baloo 2',system-ui,sans-serif;text-align:center}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:clamp(3rem,14vw,6rem);font-weight:800;line-height:.9;margin:8px 0;color:var(--sun)}
+.map{position:relative;aspect-ratio:4/5;border:3px solid var(--ink);border-radius:24px;background:repeating-linear-gradient(0deg,transparent 0 39px,#ffffff22 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#ffffff22 39px 40px)}
+button{position:absolute;transform:translate(-50%,-50%);font:500 .9rem 'Baloo 2',system-ui;border:0;border-radius:99px;padding:8px 12px;background:var(--pin);color:#14102e;white-space:nowrap;cursor:pointer}
+button.on{background:var(--sun);animation:b .3s infinite alternate}
+button:focus-visible{outline:3px solid var(--ink)}
+@keyframes b{to{transform:translate(-50%,-60%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){button.on{animation:none}}
+iframe{width:100%;aspect-ratio:16/9;border:0;margin-top:12px}
+#now{font-size:1.5rem;min-height:2.4em}
+</style></head><body><main>
+<h1>Place Beats</h1>
+<p>Tap a place. Hear its song.</p>
+<div class="map" id="map"></div>
+<div id="player"></div>
+<p id="now" aria-live="polite">Turn your sound on.</p>
+</main>
+<script>
+// name, x%, y%, tempo, wave, notes (semitones from A3)
+const P=[
+["White House",24,10,.16,"square",[0,4,7,4,9,7,4,0]],
+["Statue of Liberty",72,18,.22,"triangle",[0,7,12,11,7,9,7]],
+["Eiffel Tower",30,27,.24,"sine",[4,8,11,8,9,6,4]],
+["Big Ben",70,36,.4,"sine",[7,3,5,-2,-2,5,7,3]],
+["Pyramids",27,45,.2,"sawtooth",[0,1,4,5,7,5,4,1,0]],
+["Taj Mahal",68,54,.25,"triangle",[0,2,4,7,9,7,4,2,0]],
+["Gateway of India",32,63,.14,"square",[0,0,7,7,10,7,5,3]],
+["Great Wall",71,72,.2,"triangle",[0,2,5,7,10,12,10,7]],
+["Mount Fuji",29,81,.3,"sine",[0,1,5,7,8,7,5,1]],
+["Sydney Opera House",63,91,.18,"triangle",[0,4,7,12,16,12,7,4]]];
+// Paste a YouTube link between the quotes for each place
+const SONG={
+"White House":"https://www.youtube.com/watch?v=zWaymcVmJ-A",
+"Statue of Liberty":"",
+"Eiffel Tower":"",
+"Big Ben":"",
+"Pyramids":"",
+"Taj Mahal":"",
+"Gateway of India":"",
+"Great Wall":"",
+"Mount Fuji":"",
+"Sydney Opera House":"",
+};
+const now=document.getElementById('now'),player=document.getElementById('player');
+for(const[n,x,y]of P){
+ const b=document.createElement('button');
+ b.textContent=n;b.style.left=x+'%';b.style.top=y+'%';
+ b.onclick=()=>{
+  document.querySelectorAll('button').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');
+  const m=SONG[n].match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);
+  now.textContent=m?'Now playing: '+n:'No song yet for '+n;
+  player.innerHTML=m?'<iframe title="Song" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/'+m[1]+'?autoplay=1&playsinline=1"></iframe>':'';
+ };
+ map.appendChild(b);
+}
+</script></body></html>
